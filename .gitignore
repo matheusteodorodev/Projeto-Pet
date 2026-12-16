@@ -1,0 +1,4 @@
+# Skills locais (instaladas via `npx skills add`)
+.agents/
+.claude/
+skills-lock.json
