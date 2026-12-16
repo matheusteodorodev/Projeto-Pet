@@ -31,4 +31,4 @@ $paginaAtual = basename($_SERVER["PHP_SELF"]);
         </div>
     </header>
 
-    <main class="container" id="conteudo">
+    <main id="conteudo">

@@ -23,7 +23,8 @@ include "topo.php";
 ?>
 
 <section class="abertura abertura--lista">
-    <h1>Agenda</h1>
+    <div class="abertura__interno">
+        <h1>Agenda</h1>
 
     <?php if (count($lista) > 0): ?>
         <p>
@@ -31,8 +32,11 @@ include "topo.php";
             <?= formatarPreco($faturamento) ?> previsto<?php if ($deHoje > 0): ?>,
             <?= $deHoje ?> <?= $deHoje == 1 ? "é" : "são" ?> para hoje<?php endif; ?>.
         </p>
-    <?php endif; ?>
+        <?php endif; ?>
+    </div>
 </section>
+
+<div class="container">
 
 <?php if (count($lista) == 0): ?>
 
@@ -89,5 +93,7 @@ include "topo.php";
     <?php endforeach; ?>
 
 <?php endif; ?>
+
+</div>
 
 <?php include "rodape.php"; ?>

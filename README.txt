@@ -30,6 +30,14 @@ js/console.js            Soma do total em tempo real e validacao no envio
 db/agendamentos.json     Criado pelo PHP no primeiro agendamento
 index.html               Encaminha para server/index.php
 
+O que o site faz
+----------------
+- O topo da pagina inicial mostra os proximos horarios livres de verdade,
+  lidos do arquivo de agendamentos. Clicar num deles preenche data e hora.
+- O horario ja marcado aparece bloqueado no select, antes do envio.
+- O resumo lateral lista os servicos escolhidos e o total, e vira barra
+  fixa no rodape da tela no celular.
+
 Regras que o servidor aplica
 ----------------------------
 - O total e sempre recalculado com os precos de servicos.php, nunca com o

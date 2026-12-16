@@ -95,6 +95,8 @@ if (count($erros) == 0) {
 include "topo.php";
 ?>
 
+<div class="container container--estreito">
+
 <?php if (count($erros) > 0): ?>
 
     <div class="caixa caixa--erro">
@@ -153,5 +155,7 @@ include "topo.php";
     </div>
 
 <?php endif; ?>
+
+</div>
 
 <?php include "rodape.php"; ?>

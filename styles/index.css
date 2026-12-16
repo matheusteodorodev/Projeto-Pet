@@ -1,18 +1,23 @@
 /* ===== 1. Tokens ===== */
 :root {
-  --tinta: #14324b;
+  --tinta: #0f2d45;
+  --tinta-clara: #1b4467;
   --azulejo: #2e6ba8;
-  --azulejo-claro: #e7eff7;
+  --azulejo-claro: #e4eef7;
   --sol: #f2b134;
-  --papel: #edf1f4;
+  --papel: #eef1f4;
   --branco: #ffffff;
-  --linha: #d4dde4;
+  --linha: #d7dfe6;
   --texto: #3c4f5c;
   --apagado: #6b8296;
+  --clara: #9fbdd6;
   --alerta: #b3261e;
 
   --serifa: "Fraunces", Georgia, "Times New Roman", serif;
   --sans: "Karla", "Segoe UI", system-ui, sans-serif;
+
+  --raio: 12px;
+  --largura: 1080px;
 }
 
 /* ===== 2. Base ===== */
@@ -24,7 +29,6 @@
 
 body {
   font-family: var(--sans);
-  font-size: 1rem;
   line-height: 1.55;
   color: var(--texto);
   background: var(--papel);
@@ -38,10 +42,6 @@ h3 {
   color: var(--tinta);
   font-weight: 700;
   line-height: 1.15;
-}
-
-a {
-  color: var(--azulejo);
 }
 
 :focus-visible {
@@ -58,28 +58,33 @@ a {
 .pular:focus {
   left: 16px;
   top: 16px;
-  z-index: 10;
+  z-index: 20;
   background: var(--branco);
   padding: 10px 16px;
   border-radius: 8px;
 }
 
 .container {
-  max-width: 940px;
+  max-width: var(--largura);
   margin: 0 auto;
-  padding: 36px 24px 24px;
+  padding: 40px 24px 32px;
+}
+
+.container--estreito {
+  max-width: 660px;
 }
 
 /* ===== 3. Topo ===== */
+/* O topo e a abertura usam o mesmo fundo: juntos formam um bloco só. */
 .topo {
   background: var(--tinta);
   color: var(--branco);
 }
 
 .topo__interno {
-  max-width: 940px;
+  max-width: var(--largura);
   margin: 0 auto;
-  padding: 18px 24px;
+  padding: 20px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -90,85 +95,151 @@ a {
 .marca {
   display: grid;
   grid-template-columns: auto auto;
-  align-items: baseline;
-  column-gap: 10px;
+  align-items: center;
+  column-gap: 11px;
   text-decoration: none;
   color: inherit;
 }
 
 .marca__pata {
   grid-row: span 2;
-  font-size: 1.5rem;
-  align-self: center;
+  font-size: 1.6rem;
 }
 
 .marca__nome {
   font-family: var(--serifa);
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.5rem;
+  letter-spacing: -0.015em;
+  align-self: end;
 }
 
 .marca__tipo {
   grid-column: 2;
-  font-size: 0.78rem;
-  color: #a8c2d6;
+  font-size: 0.76rem;
+  color: var(--clara);
+  align-self: start;
 }
 
 .menu {
   display: flex;
-  gap: 22px;
+  gap: 24px;
 }
 
 .menu a {
   color: var(--branco);
   text-decoration: none;
   font-weight: 500;
-  padding-bottom: 3px;
+  padding-bottom: 4px;
   border-bottom: 2px solid transparent;
 }
 
-.menu a:hover {
-  border-bottom-color: var(--sol);
-}
-
+.menu a:hover,
 .menu a[aria-current="page"] {
   border-bottom-color: var(--sol);
 }
 
 /* ===== 4. Abertura ===== */
 .abertura {
-  margin-bottom: 40px;
+  background: var(--tinta);
+  color: var(--branco);
+  padding: 20px 24px 64px;
+}
+
+/* Texto à esquerda, horários livres à direita. */
+.abertura__interno {
+  max-width: var(--largura);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  align-items: end;
 }
 
 .abertura h1 {
-  font-size: clamp(1.8rem, 4.2vw, 2.6rem);
-  max-width: 17ch;
-  letter-spacing: -0.015em;
+  color: var(--branco);
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  max-width: 13ch;
 }
 
 .abertura p {
-  margin-top: 12px;
-  max-width: 48ch;
+  margin-top: 16px;
+  max-width: 46ch;
   font-size: 1.05rem;
-  color: var(--apagado);
+  color: var(--clara);
 }
 
-.abertura--lista h1 {
+/* Horários livres: dado real da agenda, não enfeite. */
+.vagas {
+  background: var(--tinta-clara);
+  border-radius: var(--raio);
+  padding: 18px 20px;
+  min-width: 268px;
+}
+
+.vagas__titulo {
+  font-weight: 700;
+  color: var(--branco);
+  margin-bottom: 12px;
+}
+
+.vagas__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vaga {
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--branco);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.vaga:hover {
+  border-color: var(--sol);
+}
+
+.vaga--ativa {
+  background: var(--sol);
+  border-color: var(--sol);
+  color: #40300c;
+  font-weight: 700;
+}
+
+.vagas__nota,
+.abertura .vagas__nota {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--clara);
   max-width: none;
 }
 
-/* ===== 5. Etapas ===== */
-.etapa {
-  margin-bottom: 40px;
+/* ===== 5. Montagem da página de agendamento ===== */
+.montagem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 40px;
+  align-items: start;
+}
+
+.etapa + .etapa {
+  margin-top: 44px;
 }
 
 .etapa h2 {
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .etapa__numero {
@@ -187,12 +258,12 @@ a {
 
 /* ===== 6. Serviços ===== */
 .grupo + .grupo {
-  margin-top: 26px;
+  margin-top: 24px;
 }
 
 .grupo__titulo {
   font-family: var(--sans);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--apagado);
   margin-bottom: 10px;
@@ -200,19 +271,19 @@ a {
 
 .grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 14px;
+  gap: 10px;
 }
 
 .servico {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto 22px;
+  align-items: center;
+  gap: 0 16px;
   background: var(--branco);
   border: 1px solid var(--linha);
-  border-radius: 10px;
-  padding: 18px;
+  border-radius: var(--raio);
+  padding: 16px 18px;
   cursor: pointer;
 }
 
@@ -227,10 +298,22 @@ a {
   height: 1px;
 }
 
-.servico__icone {
-  font-size: 1.7rem;
+.servico__disco {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--azulejo-claro);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
   line-height: 1;
-  margin-bottom: 6px;
+}
+
+.servico__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
 }
 
 .servico__nome {
@@ -245,13 +328,11 @@ a {
   color: var(--apagado);
 }
 
-.servico__base {
-  margin-top: auto;
-  padding-top: 14px;
+.servico__valores {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.3;
 }
 
 .servico__preco {
@@ -261,15 +342,12 @@ a {
 }
 
 .servico__duracao {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--apagado);
 }
 
-/* Selo de marcado: círculo vazio que vira um tique azul */
 .servico__selo {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  position: relative;
   width: 22px;
   height: 22px;
   border: 1px solid var(--linha);
@@ -287,14 +365,17 @@ a {
   border: solid var(--branco);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) scale(0);
-  transform-origin: center;
   transition: transform 0.12s ease-out;
 }
 
 .servico:has(.servico__caixa:checked) {
   border-color: var(--azulejo);
-  background: var(--azulejo-claro);
   box-shadow: inset 0 0 0 1px var(--azulejo);
+  background: var(--azulejo-claro);
+}
+
+.servico:has(.servico__caixa:checked) .servico__disco {
+  background: var(--branco);
 }
 
 .servico:has(.servico__caixa:checked) .servico__selo {
@@ -314,7 +395,7 @@ a {
 /* ===== 7. Campos ===== */
 .campos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 16px;
 }
 
@@ -339,6 +420,11 @@ a {
   color: var(--apagado);
 }
 
+.campo__dica {
+  font-size: 0.82rem;
+  color: var(--apagado);
+}
+
 .campo input,
 .campo select,
 .campo textarea {
@@ -359,44 +445,73 @@ a {
   border-color: var(--azulejo);
 }
 
-/* ===== 8. Resumo fixo ===== */
-.resumo {
+/* ===== 8. Painel do pedido ===== */
+.painel {
   position: sticky;
-  bottom: 16px;
-  z-index: 5;
-  margin-top: 32px;
+  top: 24px;
 }
 
-.resumo__interno {
-  background: var(--tinta);
-  color: var(--branco);
-  border-radius: 12px;
-  padding: 14px 16px 14px 22px;
+.painel__corpo {
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 22px;
+}
+
+.painel__titulo {
+  font-size: 1.15rem;
+  margin-bottom: 16px;
+}
+
+.painel__itens {
+  list-style: none;
+}
+
+.painel__itens li {
   display: flex;
-  align-items: center;
-  gap: 18px;
-  box-shadow: 0 6px 20px rgba(20, 50, 75, 0.25);
-}
-
-.resumo__contagem {
-  flex: 1;
-  font-size: 0.92rem;
-  color: #a8c2d6;
-}
-
-.resumo__total {
-  font-size: 0.92rem;
-  color: #a8c2d6;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.resumo__total strong {
-  font-family: var(--serifa);
-  font-size: 1.5rem;
-  color: var(--branco);
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--linha);
+  font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
+}
+
+.painel__vazio {
+  font-size: 0.95rem;
+  color: var(--apagado);
+}
+
+.painel__contagem {
+  display: none;
+}
+
+.painel__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--linha);
+}
+
+.painel__total strong {
+  font-family: var(--serifa);
+  font-size: 1.7rem;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.painel .botao {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.painel__nota {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--apagado);
 }
 
 /* ===== 9. Botões e aviso ===== */
@@ -405,12 +520,13 @@ a {
   font-family: var(--sans);
   font-size: 1rem;
   font-weight: 700;
+  text-align: center;
   text-decoration: none;
   color: var(--tinta);
   background: var(--branco);
   border: 1px solid var(--linha);
   border-radius: 8px;
-  padding: 12px 20px;
+  padding: 13px 22px;
   cursor: pointer;
 }
 
@@ -432,28 +548,27 @@ a {
 .aviso {
   color: var(--alerta);
   font-weight: 700;
-  min-height: 1.5em;
-  margin-top: 8px;
+  font-size: 0.92rem;
 }
 
 .aviso:not(:empty) {
+  margin-top: 12px;
   background: #fdecea;
   border-left: 3px solid var(--alerta);
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-radius: 0 8px 8px 0;
 }
 
-/* ===== 10. Caixas de resposta ===== */
+/* ===== 10. Respostas do servidor ===== */
 .caixa {
   background: var(--branco);
   border: 1px solid var(--linha);
-  border-radius: 12px;
+  border-radius: var(--raio);
   padding: 32px;
-  max-width: 540px;
 }
 
 .caixa h1 {
-  font-size: 1.7rem;
+  font-size: 1.75rem;
 }
 
 .caixa p + p {
@@ -477,10 +592,6 @@ a {
 
 .caixa__erros li + li {
   margin-top: 6px;
-}
-
-.caixa--vazia {
-  text-align: left;
 }
 
 /* Comprovante: papel picotado na linha do total */
@@ -524,7 +635,6 @@ a {
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  margin-top: 0;
   padding-top: 18px;
   border-top: 2px dashed var(--linha);
 }
@@ -568,6 +678,25 @@ a {
 }
 
 /* ===== 11. Agenda ===== */
+/* Variante compacta da abertura: só título e números do dia. */
+.abertura--lista {
+  padding-bottom: 44px;
+}
+
+.abertura--lista .abertura__interno {
+  display: block;
+}
+
+.abertura--lista h1 {
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  max-width: none;
+}
+
+.abertura--lista p {
+  margin-top: 6px;
+  max-width: none;
+}
+
 .dia + .dia {
   margin-top: 36px;
 }
@@ -577,12 +706,12 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .dia__hoje {
   font-family: var(--sans);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--branco);
   background: var(--azulejo);
@@ -596,12 +725,12 @@ a {
   table-layout: fixed;
   background: var(--branco);
   border: 1px solid var(--linha);
-  border-radius: 10px;
+  border-radius: var(--raio);
   overflow: hidden;
 }
 
 .tabela th {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--apagado);
   text-align: left;
@@ -611,9 +740,10 @@ a {
 }
 
 .tabela td {
-  padding: 13px 14px;
+  padding: 14px;
   border-bottom: 1px solid var(--linha);
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
 .tabela tr:last-child td {
@@ -621,20 +751,17 @@ a {
 }
 
 /* Mesma grade em todos os dias, para as colunas alinharem entre tabelas */
-.tabela th:nth-child(1) { width: 84px; }
+.tabela th:nth-child(1) { width: 92px; }
 .tabela th:nth-child(2) { width: 17%; }
 .tabela th:nth-child(3) { width: 21%; }
-.tabela th:nth-child(5) { width: 108px; }
-
-.tabela td {
-  overflow-wrap: anywhere;
-}
+.tabela th:nth-child(5) { width: 112px; }
 
 .tabela__hora {
   font-weight: 700;
   color: var(--tinta);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  border-left: 3px solid var(--azulejo);
 }
 
 .tabela th.tabela__valor,
@@ -654,11 +781,11 @@ a {
 /* ===== 12. Rodapé ===== */
 .rodape {
   border-top: 1px solid var(--linha);
-  margin-top: 56px;
+  margin-top: 64px;
 }
 
 .rodape__interno {
-  max-width: 940px;
+  max-width: var(--largura);
   margin: 0 auto;
   padding: 24px;
   font-size: 0.88rem;
@@ -671,33 +798,142 @@ a {
   margin-bottom: 4px;
 }
 
-/* ===== 13. Celular ===== */
-@media (max-width: 620px) {
+/* ===== 13. Telas médias: o painel desce ===== */
+@media (max-width: 900px) {
+  .abertura__interno {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .abertura {
+    padding-bottom: 48px;
+  }
+
+  .montagem {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  /* O painel vira a barra fixa do rodapé da tela. */
+  .painel {
+    position: sticky;
+    top: auto;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 -24px;
+  }
+
+  .painel__corpo {
+    background: var(--tinta);
+    border: none;
+    border-radius: var(--raio) var(--raio) 0 0;
+    padding: 14px 20px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    box-shadow: 0 -4px 20px rgba(15, 45, 69, 0.18);
+  }
+
+  .painel__titulo,
+  .painel__itens,
+  .painel__vazio,
+  .painel__nota {
+    display: none;
+  }
+
+  .painel__contagem {
+    display: block;
+    flex: 1 1 auto;
+    font-size: 0.92rem;
+    color: var(--clara);
+  }
+
+  .painel__total {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    color: var(--clara);
+    font-size: 0.92rem;
+  }
+
+  .painel__total strong {
+    font-size: 1.4rem;
+    color: var(--branco);
+  }
+
+  .painel .botao {
+    flex: 1 0 100%;
+    margin-top: 2px;
+  }
+
+  .painel .aviso:not(:empty) {
+    flex: 1 0 100%;
+    margin-top: 0;
+  }
+}
+
+/* ===== 14. Celular ===== */
+@media (max-width: 560px) {
   .container {
     padding: 28px 16px 16px;
   }
 
   .topo__interno {
+    padding-inline: 16px;
+  }
+
+  .abertura {
+    padding: 12px 16px 28px;
+  }
+
+  .painel {
+    margin: 0 -16px;
+  }
+
+  .vagas {
+    min-width: 0;
     padding: 14px 16px;
   }
 
-  .resumo__interno {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
+  /* Os horários viram uma fita que rola, em vez de ocupar duas linhas. */
+  .vagas__lista {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .vagas__lista::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vaga {
+    flex: none;
+  }
+
+  .abertura p {
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+
+  .servico {
+    grid-template-columns: 42px minmax(0, 1fr) 22px;
     padding: 14px 16px;
   }
 
-  .resumo__contagem {
-    flex: 1 1 auto;
+  .servico__disco {
+    width: 42px;
+    height: 42px;
   }
 
-  .resumo__total {
-    flex: 0 0 auto;
-  }
-
-  .resumo .botao {
-    flex: 1 0 100%;
+  .servico__valores {
+    grid-column: 2 / 4;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 10px;
   }
 
   .caixa {

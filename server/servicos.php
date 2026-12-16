@@ -133,3 +133,71 @@ function dataPorExtenso($data)
         . ", " . (int) date("j", $tempo)
         . " de " . $meses[(int) date("n", $tempo) - 1];
 }
+
+// A loja atende de hora em hora, das 8h às 17h, um pet por vez.
+function horariosDoDia()
+{
+    $horarios = [];
+
+    for ($h = 8; $h <= 17; $h++) {
+        $horarios[] = sprintf("%02d:00", $h);
+    }
+
+    return $horarios;
+}
+
+// ["2026-12-18" => ["14:00", "16:00"], ...] a partir da lista salva.
+function horariosOcupados(array $lista)
+{
+    $ocupados = [];
+
+    foreach ($lista as $a) {
+        $ocupados[$a["data"]][] = $a["horario"];
+    }
+
+    return $ocupados;
+}
+
+// Horários ainda livres num dia. Hoje, só conta o que ainda não passou.
+function horariosLivres($data, array $ocupados)
+{
+    $tomados = $ocupados[$data] ?? [];
+    $agora   = $data == date("Y-m-d") ? (int) date("H") : -1;
+
+    return array_values(array_filter(
+        horariosDoDia(),
+        function ($hora) use ($tomados, $agora) {
+            return !in_array($hora, $tomados) && (int) substr($hora, 0, 2) > $agora;
+        }
+    ));
+}
+
+// Primeiro dia, a partir de hoje, que ainda tem vaga.
+// Devolve ["data" => "2026-12-16", "livres" => ["09:00", ...]].
+function proximoDiaComVaga(array $ocupados, $diasAFrente = 30)
+{
+    for ($i = 0; $i <= $diasAFrente; $i++) {
+        $data   = date("Y-m-d", strtotime("+{$i} day"));
+        $livres = horariosLivres($data, $ocupados);
+
+        if (count($livres) > 0) {
+            return ["data" => $data, "livres" => $livres];
+        }
+    }
+
+    return ["data" => date("Y-m-d"), "livres" => []];
+}
+
+// "hoje", "amanhã" ou "sexta-feira, 18 de dezembro"
+function rotuloDoDia($data)
+{
+    if ($data == date("Y-m-d")) {
+        return "hoje";
+    }
+
+    if ($data == date("Y-m-d", strtotime("+1 day"))) {
+        return "amanhã";
+    }
+
+    return dataPorExtenso($data);
+}
