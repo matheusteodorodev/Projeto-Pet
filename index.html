@@ -1,18 +1,246 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="0; url=./server/index.php">
+    <title>Agendar &middot; Pet Shop Amigo Fiel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles/index.css">
-    <title>AgendaPet</title>
 </head>
 <body>
-    <main class="container">
-        <div class="caixa">
-            <h1>Pet Shop Amigo Fiel</h1>
-            <p>O site roda em PHP. Abra <a href="./server/index.php">server/index.php</a> para agendar.</p>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="topo">
+        <div class="topo__interno">
+            <a class="marca" href="index.html">
+                <span class="marca__pata" aria-hidden="true">🐾</span>
+                <span class="marca__nome">Amigo Fiel</span>
+                <span class="marca__tipo">pet shop e clínica</span>
+            </a>
+
+            <nav class="menu" aria-label="Seções do site">
+                <a href="index.html" aria-current="page">Agendar</a>
+                <a href="agendamentos.html">Agendamentos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="conteudo">
+
+        <section class="abertura" id="abertura">
+            <div class="abertura__interno">
+                <div class="abertura__texto">
+                    <h1>Marque o banho sem precisar ligar.</h1>
+                    <p>Banho, tosa, vacina e veterinário na mesma marcação, com o preço fechado antes de você confirmar.</p>
+                </div>
+
+                <div class="vagas">
+                    <p class="vagas__titulo" id="vagas-titulo">Horários livres</p>
+                    <div class="vagas__lista" id="vagas-lista"></div>
+                    <p class="vagas__nota" id="vagas-nota">Toque num horário para começar por ele.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+
+            <form id="form-agendamento">
+                <div class="montagem">
+
+                    <div class="montagem__principal">
+
+                        <section class="etapa">
+                            <h2><span class="etapa__numero">1</span> Escolha os serviços</h2>
+
+                            <div class="grupo">
+                                <h3 class="grupo__titulo">Banho e tosa</h3>
+
+                                <div class="grade">
+                                    <label class="servico">
+                                        <input type="checkbox" class="servico__caixa" name="servicos" value="banho"
+                                               data-preco="50" data-nome="Banho">
+                                        <span class="servico__disco" aria-hidden="true">🛁</span>
+                                        <span class="servico__texto">
+                                            <span class="servico__nome">Banho</span>
+                                            <span class="servico__descricao">Shampoo neutro, secagem e perfume.</span>
+                                        </span>
+                                        <span class="servico__valores">
+                                            <strong class="servico__preco">R$ 50,00</strong>
+                                            <span class="servico__duracao">1h</span>
+                                        </span>
+                                        <span class="servico__selo" aria-hidden="true"></span>
+                                    </label>
+
+                                    <label class="servico">
+                                        <input type="checkbox" class="servico__caixa" name="servicos" value="tosa"
+                                               data-preco="45" data-nome="Tosa">
+                                        <span class="servico__disco" aria-hidden="true">✂️</span>
+                                        <span class="servico__texto">
+                                            <span class="servico__nome">Tosa</span>
+                                            <span class="servico__descricao">Higiênica ou na tesoura, do jeito que você pedir.</span>
+                                        </span>
+                                        <span class="servico__valores">
+                                            <strong class="servico__preco">R$ 45,00</strong>
+                                            <span class="servico__duracao">1h</span>
+                                        </span>
+                                        <span class="servico__selo" aria-hidden="true"></span>
+                                    </label>
+
+                                    <label class="servico">
+                                        <input type="checkbox" class="servico__caixa" name="servicos" value="banho_tosa"
+                                               data-preco="85" data-nome="Banho e tosa" data-substitui="banho tosa">
+                                        <span class="servico__disco" aria-hidden="true">🐩</span>
+                                        <span class="servico__texto">
+                                            <span class="servico__nome">Banho e tosa</span>
+                                            <span class="servico__descricao">Os dois no mesmo dia, com preço de combo.</span>
+                                        </span>
+                                        <span class="servico__valores">
+                                            <strong class="servico__preco">R$ 85,00</strong>
+                                            <span class="servico__duracao">2h</span>
+                                        </span>
+                                        <span class="servico__selo" aria-hidden="true"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grupo">
+                                <h3 class="grupo__titulo">Saúde</h3>
+
+                                <div class="grade">
+                                    <label class="servico">
+                                        <input type="checkbox" class="servico__caixa" name="servicos" value="veterinario"
+                                               data-preco="120" data-nome="Consulta veterinária">
+                                        <span class="servico__disco" aria-hidden="true">🩺</span>
+                                        <span class="servico__texto">
+                                            <span class="servico__nome">Consulta veterinária</span>
+                                            <span class="servico__descricao">Avaliação geral com o veterinário da casa.</span>
+                                        </span>
+                                        <span class="servico__valores">
+                                            <strong class="servico__preco">R$ 120,00</strong>
+                                            <span class="servico__duracao">40min</span>
+                                        </span>
+                                        <span class="servico__selo" aria-hidden="true"></span>
+                                    </label>
+
+                                    <label class="servico">
+                                        <input type="checkbox" class="servico__caixa" name="servicos" value="vacina"
+                                               data-preco="90" data-nome="Vacina V10">
+                                        <span class="servico__disco" aria-hidden="true">💉</span>
+                                        <span class="servico__texto">
+                                            <span class="servico__nome">Vacina V10</span>
+                                            <span class="servico__descricao">Proteção contra as principais doenças caninas.</span>
+                                        </span>
+                                        <span class="servico__valores">
+                                            <strong class="servico__preco">R$ 90,00</strong>
+                                            <span class="servico__duracao">15min</span>
+                                        </span>
+                                        <span class="servico__selo" aria-hidden="true"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grupo">
+                                <h3 class="grupo__titulo">Para levar</h3>
+
+                                <div class="grade">
+                                    <label class="servico">
+                                        <input type="checkbox" class="servico__caixa" name="servicos" value="racao"
+                                               data-preco="70" data-nome="Ração premium 3 kg">
+                                        <span class="servico__disco" aria-hidden="true">🦴</span>
+                                        <span class="servico__texto">
+                                            <span class="servico__nome">Ração premium 3 kg</span>
+                                            <span class="servico__descricao">Balanceada para cães e gatos adultos.</span>
+                                        </span>
+                                        <span class="servico__valores">
+                                            <strong class="servico__preco">R$ 70,00</strong>
+                                            <span class="servico__duracao">leva na hora</span>
+                                        </span>
+                                        <span class="servico__selo" aria-hidden="true"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="etapa">
+                            <h2><span class="etapa__numero">2</span> Dados do pet</h2>
+
+                            <div class="campos">
+                                <label class="campo">
+                                    <span class="campo__rotulo">Seu nome</span>
+                                    <input type="text" name="tutor" placeholder="Maria Silva" required>
+                                </label>
+
+                                <label class="campo">
+                                    <span class="campo__rotulo">Nome do pet</span>
+                                    <input type="text" name="pet" placeholder="Thor" required>
+                                </label>
+
+                                <label class="campo">
+                                    <span class="campo__rotulo">Espécie</span>
+                                    <select name="especie">
+                                        <option value="Cachorro">Cachorro</option>
+                                        <option value="Gato">Gato</option>
+                                    </select>
+                                </label>
+
+                                <label class="campo">
+                                    <span class="campo__rotulo">Data</span>
+                                    <input type="date" name="data" id="campo-data" required>
+                                </label>
+
+                                <label class="campo">
+                                    <span class="campo__rotulo">Horário</span>
+                                    <select name="horario" id="campo-horario"></select>
+                                    <span class="campo__dica" id="dica-horario"></span>
+                                </label>
+
+                                <label class="campo campo--largo">
+                                    <span class="campo__rotulo">Observações <span class="campo__opcional">(opcional)</span></span>
+                                    <textarea name="obs" rows="2" maxlength="300"
+                                              placeholder="Tem medo de secador, prefere tosa na tesoura…"></textarea>
+                                </label>
+                            </div>
+                        </section>
+                    </div>
+
+                    <aside class="painel">
+                        <div class="painel__corpo">
+                            <h2 class="painel__titulo">Seu agendamento</h2>
+
+                            <ul class="painel__itens" id="painel-itens"></ul>
+
+                            <p class="painel__vazio" id="painel-vazio">Nenhum serviço escolhido ainda.</p>
+                            <p class="painel__contagem" id="contagem">Nenhum serviço</p>
+
+                            <p class="painel__total">
+                                <span>Total</span>
+                                <strong id="total">R$ 0,00</strong>
+                            </p>
+
+                            <button type="submit" class="botao botao--destaque">Confirmar agendamento</button>
+
+                            <p id="aviso" class="aviso" role="status"></p>
+                            <p class="painel__nota">Sem pagamento agora. Você acerta na loja.</p>
+                        </div>
+                    </aside>
+
+                </div>
+            </form>
+
+            <div id="confirmacao" hidden></div>
         </div>
     </main>
+
+    <footer class="rodape">
+        <div class="rodape__interno">
+            <p class="rodape__horario">Seg a sáb, das 8h às 18h &middot; Rua das Acácias, 128</p>
+            <p>&copy; <span id="ano"></span> Pet Shop Amigo Fiel</p>
+        </div>
+    </footer>
+
+    <script src="./js/comum.js"></script>
+    <script src="./js/agendar.js"></script>
 </body>
 </html>
