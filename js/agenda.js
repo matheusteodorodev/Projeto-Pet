@@ -1,17 +1,11 @@
-// Monta a agenda do dono da loja a partir do que está guardado no navegador.
-// Faz o papel do agendamentos.php.
+// Monta a agenda do dono da loja com o que está salvo no banco.
+// Lê de /api/agendamentos, então mostra tudo que foi marcado no site,
+// de qualquer navegador ou aparelho.
 
 const alvo = document.querySelector("#agenda");
 const resumo = document.querySelector("#resumo-agenda");
 
 document.querySelector("#ano").textContent = new Date().getFullYear();
-
-const lista = lerAgendamentos();
-
-// Do próximo para o último.
-lista.sort((a, b) => (a.data + a.horario).localeCompare(b.data + b.horario));
-
-const faturamento = lista.reduce((soma, a) => soma + a.total, 0);
 
 function criar(tag, classe, texto) {
   const elemento = document.createElement(tag);
@@ -27,23 +21,17 @@ function criar(tag, classe, texto) {
   return elemento;
 }
 
-function nomesDosServicos(agendamento) {
-  return agendamento.servicos.map((s) => s.nome).join(", ");
-}
-
-function montarVazio() {
+function montarAviso(titulo, explicacao, acao) {
   const caixa = criar("div", "caixa");
-  const acoes = criar("p", "caixa__acoes");
-  const botao = criar("a", "botao botao--destaque", "Fazer o primeiro agendamento");
+  caixa.append(criar("h2", null, titulo), criar("p", null, explicacao));
 
-  botao.href = "index.html";
-  acoes.append(botao);
-
-  caixa.append(
-    criar("h2", null, "A agenda está livre"),
-    criar("p", null, "Assim que o primeiro agendamento for feito, ele aparece aqui com o horário, os serviços e o valor."),
-    acoes
-  );
+  if (acao) {
+    const acoes = criar("p", "caixa__acoes");
+    const botao = criar("a", "botao botao--destaque", acao.texto);
+    botao.href = acao.href;
+    acoes.append(botao);
+    caixa.append(acoes);
+  }
 
   return caixa;
 }
@@ -51,15 +39,15 @@ function montarVazio() {
 function montarCabecalho() {
   const linha = document.createElement("tr");
   const colunas = [
-    ["Horário", ""],
-    ["Pet", ""],
-    ["Tutor", ""],
-    ["Serviços", ""],
+    ["Horário", null],
+    ["Pet", null],
+    ["Tutor", null],
+    ["Serviços", null],
     ["Total", "tabela__valor"],
   ];
 
   colunas.forEach(([texto, classe]) => {
-    const celula = criar("th", classe || null, texto);
+    const celula = criar("th", classe, texto);
     celula.scope = "col";
     linha.append(celula);
   });
@@ -77,7 +65,11 @@ function montarLinha(agendamento) {
   bicho.setAttribute("aria-hidden", "true");
   pet.append(bicho, " " + agendamento.pet);
 
-  const servicos = criar("td", null, nomesDosServicos(agendamento));
+  const servicos = criar(
+    "td",
+    null,
+    agendamento.servicos.map((s) => s.nome).join(", ")
+  );
 
   if (agendamento.obs) {
     servicos.append(criar("span", "tabela__obs", agendamento.obs));
@@ -112,14 +104,16 @@ function montarDia(data, agendamentos) {
   return secao;
 }
 
-if (lista.length === 0) {
-  resumo.textContent = "";
-  alvo.append(montarVazio());
-} else {
+function montarAgenda(lista) {
+  // Do próximo para o último.
+  lista.sort((a, b) => (a.data + a.horario).localeCompare(b.data + b.horario));
+
+  const faturamento = lista.reduce((soma, a) => soma + a.total, 0);
   const deHoje = lista.filter((a) => a.data === hoje()).length;
 
-  let texto = `${lista.length} agendamento${lista.length === 1 ? "" : "s"}, `
-    + `${formatarPreco(faturamento)} previsto`;
+  let texto =
+    `${lista.length} agendamento${lista.length === 1 ? "" : "s"}, ` +
+    `${formatarPreco(faturamento)} previsto`;
 
   if (deHoje > 0) {
     texto += `, ${deHoje} ${deHoje === 1 ? "é" : "são"} para hoje`;
@@ -131,5 +125,42 @@ if (lista.length === 0) {
   const porDia = {};
   lista.forEach((a) => (porDia[a.data] = porDia[a.data] || []).push(a));
 
-  Object.keys(porDia).forEach((data) => alvo.append(montarDia(data, porDia[data])));
+  Object.keys(porDia).forEach((data) =>
+    alvo.append(montarDia(data, porDia[data]))
+  );
 }
+
+async function iniciar() {
+  resumo.textContent = "Carregando…";
+
+  let lista;
+
+  try {
+    lista = await lerAgendamentos();
+  } catch (erro) {
+    resumo.textContent = "";
+    alvo.append(
+      montarAviso(
+        "Não deu para carregar a agenda",
+        "A conexão com a loja falhou. Atualize a página para tentar de novo."
+      )
+    );
+    return;
+  }
+
+  if (lista.length === 0) {
+    resumo.textContent = "";
+    alvo.append(
+      montarAviso(
+        "A agenda está livre",
+        "Assim que o primeiro agendamento for feito, ele aparece aqui com o horário, os serviços e o valor.",
+        { texto: "Fazer o primeiro agendamento", href: "index.html" }
+      )
+    );
+    return;
+  }
+
+  montarAgenda(lista);
+}
+
+iniciar();

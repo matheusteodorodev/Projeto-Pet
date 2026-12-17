@@ -1,0 +1,15 @@
+# Nada daqui vai para a web: é codigo do servidor, dados ou documentacao.
+/src/*
+/server/*
+/db/*
+/node_modules/*
+/.git/*
+.assetsignore
+.gitignore
+README.md
+schema.sql
+wrangler.jsonc
+package.json
+package-lock.json
+skills-lock.json
+/.wrangler/*

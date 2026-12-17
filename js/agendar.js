@@ -1,8 +1,10 @@
-// Comportamento da página de agendar na versão estática.
-// Faz o papel que o agendar.php faz no servidor: valida, calcula e grava.
+// Comportamento da página de agendar.
+// O resumo e o bloqueio de horários são conforto para quem está marcando;
+// quem decide de verdade é o Worker, que refaz as contas e as conferências.
 
 const caixas = document.querySelectorAll(".servico__caixa");
 const formulario = document.querySelector("#form-agendamento");
+const botaoConfirmar = formulario.querySelector("button[type=submit]");
 const painelItens = document.querySelector("#painel-itens");
 const painelVazio = document.querySelector("#painel-vazio");
 const contagem = document.querySelector("#contagem");
@@ -13,7 +15,7 @@ const campoHorario = document.querySelector("#campo-horario");
 const dicaHorario = document.querySelector("#dica-horario");
 const confirmacao = document.querySelector("#confirmacao");
 
-let ocupados = horariosOcupados(lerAgendamentos());
+let ocupados = {};
 
 document.querySelector("#ano").textContent = new Date().getFullYear();
 
@@ -102,8 +104,8 @@ function montarHorarios() {
   });
 }
 
-// Bloqueia no select o que já está marcado na data escolhida,
-// para o cliente não descobrir o choque só depois de confirmar.
+// Mostra como ocupado o que já está marcado na data escolhida, para o
+// cliente não descobrir o choque só depois de confirmar.
 function atualizarHorarios() {
   const data = campoData.value;
   const tomados = ocupados[data] || [];
@@ -257,79 +259,93 @@ function montarComprovante(agendamento) {
 
 // ===== Envio =====
 
-formulario.addEventListener("submit", function (evento) {
+formulario.addEventListener("submit", async function (evento) {
   evento.preventDefault();
 
   const escolhidas = marcadas();
   const dados = new FormData(formulario);
-  const tutor = (dados.get("tutor") || "").trim();
-  const pet = (dados.get("pet") || "").trim();
-  const data = campoData.value;
-  const horario = campoHorario.value;
 
-  // As mesmas conferências que o PHP faz, já que aqui não há servidor.
+  // Conferências rápidas aqui só para não mandar pedido furado à toa.
   if (escolhidas.length === 0) {
     aviso.textContent = "Escolha pelo menos um serviço para continuar.";
     document.querySelector(".grade").scrollIntoView({ block: "start" });
     return;
   }
 
-  if (tutor === "" || pet === "" || data === "") {
-    aviso.textContent = "Preencha seu nome, o nome do pet e a data.";
+  if (!formulario.reportValidity()) {
     return;
   }
 
-  if (data < hoje()) {
-    aviso.textContent = "A data já passou. Escolha hoje ou um dia depois.";
+  const pedido = {
+    tutor: dados.get("tutor"),
+    pet: dados.get("pet"),
+    especie: dados.get("especie"),
+    data: campoData.value,
+    horario: campoHorario.value,
+    obs: dados.get("obs"),
+    servicos: escolhidas.map((caixa) => caixa.value),
+  };
+
+  aviso.textContent = "";
+  botaoConfirmar.disabled = true;
+  botaoConfirmar.textContent = "Confirmando…";
+
+  let resposta;
+
+  try {
+    resposta = await salvarAgendamento(pedido);
+  } catch (erro) {
+    aviso.textContent = "Sem conexão com a loja. Tente de novo.";
+    botaoConfirmar.disabled = false;
+    botaoConfirmar.textContent = "Confirmar agendamento";
     return;
   }
 
-  if ((ocupados[data] || []).includes(horario)) {
-    aviso.textContent = `O horário das ${horario} do dia ${diaEMes(data)} já está ocupado.`;
+  botaoConfirmar.disabled = false;
+  botaoConfirmar.textContent = "Confirmar agendamento";
+
+  if (resposta.erros) {
+    aviso.textContent = resposta.erros.join(" ");
+    await carregarAgenda();
     atualizarHorarios();
     return;
   }
 
-  const servicos = escolhidas.map((caixa) => ({
-    nome: caixa.dataset.nome,
-    preco: Number(caixa.dataset.preco),
-  }));
-
-  const agendamento = {
-    tutor,
-    pet,
-    especie: dados.get("especie") === "Gato" ? "Gato" : "Cachorro",
-    data,
-    horario,
-    servicos,
-    obs: (dados.get("obs") || "").trim(),
-    total: servicos.reduce((soma, s) => soma + s.preco, 0),
-    criado: new Date().toISOString(),
-  };
-
-  if (!salvarAgendamento(agendamento)) {
-    aviso.textContent =
-      "O navegador não deixou guardar o agendamento. Saia da janela anônima e tente de novo.";
-    return;
-  }
-
-  ocupados = horariosOcupados(lerAgendamentos());
-
   document.querySelector("#abertura").hidden = true;
   formulario.hidden = true;
   confirmacao.hidden = false;
-  confirmacao.append(montarComprovante(agendamento));
+  confirmacao.append(montarComprovante(resposta.agendamento));
   window.scrollTo({ top: 0 });
 });
 
 // ===== Início =====
 
-campoData.min = hoje();
-campoData.value = hoje();
-montarHorarios();
-montarVagas();
-atualizarHorarios();
-atualizarResumo();
+async function carregarAgenda() {
+  ocupados = horariosOcupados(await lerAgendamentos());
+}
+
+async function iniciar() {
+  campoData.min = hoje();
+  campoData.value = hoje();
+  montarHorarios();
+  atualizarResumo();
+
+  try {
+    await carregarAgenda();
+  } catch (erro) {
+    // Sem a agenda ainda dá para escolher: o servidor recusa se bater.
+    document.querySelector("#vagas-titulo").textContent =
+      "Não deu para ver os horários livres";
+    document.querySelector("#vagas-nota").textContent =
+      "Escolha a data e o horário no formulário.";
+    atualizarHorarios();
+    return;
+  }
+
+  montarVagas();
+  atualizarHorarios();
+}
+
 campoData.addEventListener("change", atualizarHorarios);
 
-console.log("Pet shop carregado");
+iniciar();

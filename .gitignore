@@ -5,3 +5,7 @@ skills-lock.json
 
 # Dados gerados pelo PHP
 db/agendamentos.json
+
+# Estado local do wrangler dev (banco de teste, bundles)
+.wrangler/
+node_modules/

@@ -1,29 +1,32 @@
-// Funções usadas pelas duas páginas da versão estática do site.
-// Sem servidor: os agendamentos ficam no localStorage do navegador.
+// Funções usadas pelas duas páginas do site.
+// A agenda fica no banco D1 da Cloudflare, atrás de /api/agendamentos,
+// então todo mundo que abre o site vê os mesmos agendamentos.
 
-const CHAVE = "amigofiel:agendamentos";
+const API = "/api/agendamentos";
 
-function lerAgendamentos() {
-  try {
-    const guardado = JSON.parse(localStorage.getItem(CHAVE));
-    return Array.isArray(guardado) ? guardado : [];
-  } catch (erro) {
-    // Se o conteúdo estiver corrompido, recomeça em vez de quebrar a página.
-    return [];
+// Lista os agendamentos salvos. Falhou a rede, levanta o erro para a
+// página dizer o que houve, em vez de parecer uma agenda vazia.
+async function lerAgendamentos() {
+  const resposta = await fetch(API, { headers: { accept: "application/json" } });
+
+  if (!resposta.ok) {
+    throw new Error("A agenda não respondeu.");
   }
+
+  const corpo = await resposta.json();
+  return corpo.agendamentos || [];
 }
 
-function salvarAgendamento(agendamento) {
-  const lista = lerAgendamentos();
-  lista.push(agendamento);
+// Manda o pedido ao servidor, que confere tudo de novo e refaz a conta
+// com os preços dele. Devolve { agendamento } ou { erros: [...] }.
+async function salvarAgendamento(pedido) {
+  const resposta = await fetch(API, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(pedido),
+  });
 
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(lista));
-    return true;
-  } catch (erro) {
-    // Navegador com armazenamento bloqueado (janela anônima, por exemplo).
-    return false;
-  }
+  return resposta.json();
 }
 
 // 85 -> "R$ 85,00"

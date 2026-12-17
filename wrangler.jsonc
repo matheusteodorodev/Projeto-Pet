@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "projeto-pet",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-10",
+
+  // Tudo que não for /api/... é servido como arquivo estático.
+  // O .assetsignore diz o que não deve ir para a web.
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "amigo-fiel",
+      "database_id": "c3639d74-b151-43ef-b075-ee138b639a88"
+    }
+  ]
+}

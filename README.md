@@ -12,23 +12,46 @@ somando na hora e marca o horário. Banho, tosa, consulta veterinária, vacina e
 O projeto tem duas versões, com o mesmo visual e as mesmas regras. Mudam só o
 lugar onde a lógica roda e onde os agendamentos ficam guardados.
 
-### 1. Versão estática — na raiz
+### 1. Cloudflare Worker + D1 — na raiz
 
-HTML, CSS e JavaScript puros. Abre sem servidor e sem PHP, por duplo clique no
-`index.html` ou pela URL acima. É a que está publicada na Cloudflare.
+É a versão publicada. As páginas são HTML, CSS e JavaScript comuns; um Worker
+responde a `/api/agendamentos` e guarda tudo no banco D1 `amigo-fiel`. Como a
+agenda fica no banco, **todo mundo que abre o site vê os mesmos agendamentos**,
+de qualquer aparelho.
 
 | Arquivo | Para que serve |
 | --- | --- |
 | `index.html` | Página de agendar: serviços, formulário e comprovante |
 | `agendamentos.html` | Agenda, agrupada por dia |
-| `js/comum.js` | Dados guardados, datas e disponibilidade |
+| `js/comum.js` | Conversa com a API, datas e disponibilidade |
 | `js/agendar.js` | Lógica da página de agendar |
 | `js/agenda.js` | Monta a tabela da agenda |
+| `src/index.js` | O Worker: a API e a validação de verdade |
+| `src/servicos.js` | Catálogo e preços no servidor |
+| `wrangler.jsonc` | Configuração do Worker e da ligação com o D1 |
+| `schema.sql` | Estrutura do banco, para registro |
+| `.assetsignore` | O que não vai para a web |
 
-Os agendamentos ficam no `localStorage` do navegador. Ou seja: **cada navegador
-vê apenas o que foi marcado nele mesmo**, e limpar os dados do site apaga a
-agenda. Para vários aparelhos verem a mesma agenda é preciso um servidor, que é
-a versão abaixo.
+Cada `git push` na `master` republica sozinho.
+
+#### A API
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /api/agendamentos` | Lista o que está marcado |
+| `POST /api/agendamentos` | Recebe o pedido, confere, calcula e grava |
+
+O `POST` recebe só os **códigos** dos serviços, nunca preços: quem soma é o
+Worker, com os valores de `src/servicos.js`.
+
+#### Rodando na sua máquina
+
+```bash
+npx wrangler d1 execute amigo-fiel --local --file=schema.sql
+npx wrangler dev --local
+```
+
+O `--local` usa um banco separado, na sua máquina, sem tocar no que está no ar.
 
 ### 2. Versão PHP — em `server/`
 
@@ -68,15 +91,20 @@ O `styles/index.css` atende as duas versões.
 
 ## Regras aplicadas antes de gravar
 
-- O total é **recalculado a partir dos preços do próprio site**, nunca de um
+- O total é **recalculado no servidor**, a partir do catálogo dele, nunca de um
   valor que tenha chegado pelo formulário.
 - "Banho e tosa" substitui "Banho" e "Tosa": o combo não cobra duas vezes.
 - Não aceita data passada nem horário fora das 08:00 às 17:00.
-- Não aceita dois agendamentos na mesma data e horário.
+- Não aceita dois agendamentos na mesma data e horário. No site publicado quem
+  garante isso é um índice único em (data, horário) no próprio banco, então nem
+  duas pessoas confirmando no mesmo instante conseguem furar.
 - O que o usuário digitou nunca é interpretado como HTML: `htmlspecialchars` na
   versão PHP, `textContent` na estática.
 
 ## Ao mexer nos preços
 
-Os preços aparecem em dois lugares: `server/servicos.php` e os atributos
-`data-preco` do `index.html`. Mudou um, mude o outro.
+Os preços aparecem em três lugares, e precisam bater:
+
+- `src/servicos.js` — manda no site publicado, é quem faz a conta final
+- `index.html`, nos atributos `data-preco` — só o que o cliente vê somando
+- `server/servicos.php` — a versão PHP, independente das outras duas
