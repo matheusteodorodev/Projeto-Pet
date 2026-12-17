@@ -4,6 +4,12 @@
 // arquivo, porque qualquer um pode alterar a pagina antes de enviar.
 
 import { SERVICOS, horariosDoDia, hojeNoBrasil } from "./servicos.js";
+import {
+  criarCookie,
+  cookieVazio,
+  estaLogado,
+  senhaConfere,
+} from "./sessao.js";
 
 function json(corpo, status = 200) {
   return new Response(JSON.stringify(corpo), {
@@ -35,6 +41,8 @@ function linhaParaAgendamento(linha) {
   };
 }
 
+// A agenda inteira e dado de cliente: so a loja ve, depois de entrar.
+// Marcar um horario continua aberto a qualquer um.
 async function listar(env) {
   const { results } = await env.DB.prepare(
     "SELECT * FROM agendamentos ORDER BY data, horario"
@@ -130,12 +138,69 @@ async function criar(request, env) {
   }
 }
 
+async function entrar(request, env) {
+  let corpo;
+
+  try {
+    corpo = await request.json();
+  } catch (erro) {
+    corpo = {};
+  }
+
+  if (!env.SENHA_AGENDA) {
+    return json(
+      { erros: ["A senha da agenda ainda não foi configurada."] },
+      503
+    );
+  }
+
+  if (!senhaConfere(corpo.senha, env)) {
+    return new Response(JSON.stringify({ erros: ["Senha incorreta."] }), {
+      status: 401,
+      headers: { "content-type": "application/json; charset=utf-8" },
+    });
+  }
+
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "set-cookie": await criarCookie(env.SENHA_AGENDA),
+    },
+  });
+}
+
+function sair() {
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "set-cookie": cookieVazio(),
+    },
+  });
+}
+
+// Paginas da agenda: sem sessao, manda para a tela de entrar.
+const PAGINAS_DA_LOJA = ["/agendamentos", "/agendamentos.html"];
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/api/entrar" && request.method === "POST") {
+      return entrar(request, env);
+    }
+
+    if (url.pathname === "/api/sair" && request.method === "POST") {
+      return sair();
+    }
+
     if (url.pathname === "/api/agendamentos") {
       if (request.method === "GET") {
+        if (!(await estaLogado(request, env))) {
+          return json({ erros: ["Entre para ver a agenda."] }, 401);
+        }
+
         return listar(env);
       }
 
@@ -144,6 +209,13 @@ export default {
       }
 
       return json({ erros: ["Método não aceito aqui."] }, 405);
+    }
+
+    if (
+      PAGINAS_DA_LOJA.includes(url.pathname) &&
+      !(await estaLogado(request, env))
+    ) {
+      return Response.redirect(new URL("/entrar", url).toString(), 302);
     }
 
     // Qualquer outro caminho e a pagina em si.

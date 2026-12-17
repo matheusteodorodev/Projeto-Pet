@@ -9,3 +9,6 @@ db/agendamentos.json
 # Estado local do wrangler dev (banco de teste, bundles)
 .wrangler/
 node_modules/
+
+# Segredos locais do wrangler dev
+.dev.vars

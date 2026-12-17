@@ -684,7 +684,10 @@ h3 {
 }
 
 .abertura--lista .abertura__interno {
-  display: block;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .abertura--lista h1 {
@@ -955,5 +958,70 @@ h3 {
   * {
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+
+/* ===== 14. Entrar na agenda ===== */
+/* Botao discreto sobre a faixa escura: sair nao e a acao principal. */
+.botao--fantasma {
+  background: transparent;
+  color: var(--clara);
+  border: 1px solid rgba(159, 189, 214, 0.45);
+  padding: 8px 18px;
+  font-size: 0.92rem;
+  flex-shrink: 0;
+}
+
+.botao--fantasma:hover,
+.botao--fantasma:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--branco);
+  border-color: var(--clara);
+}
+
+/* A tela de entrar e so o essencial, centrada e estreita. */
+.container--estreito {
+  max-width: 440px;
+}
+
+.caixa--entrar {
+  margin-top: 56px;
+  margin-bottom: 56px;
+}
+
+.caixa--entrar h1 {
+  font-family: var(--serifa);
+  font-size: 1.6rem;
+  color: var(--tinta);
+  margin: 0;
+}
+
+.caixa--entrar > p {
+  color: var(--apagado);
+  margin: 10px 0 24px;
+}
+
+.caixa--entrar .campo {
+  margin-bottom: 18px;
+}
+
+.caixa--entrar .botao {
+  width: 100%;
+}
+
+.caixa__rodape {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--linha);
+  font-size: 0.92rem;
+  color: var(--apagado);
+}
+
+@media (max-width: 560px) {
+  .abertura--lista .abertura__interno {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
   }
 }

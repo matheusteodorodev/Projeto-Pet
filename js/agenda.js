@@ -138,6 +138,11 @@ async function iniciar() {
   try {
     lista = await lerAgendamentos();
   } catch (erro) {
+    if (erro.precisaEntrar) {
+      window.location.href = "entrar.html";
+      return;
+    }
+
     resumo.textContent = "";
     alvo.append(
       montarAviso(
@@ -162,5 +167,10 @@ async function iniciar() {
 
   montarAgenda(lista);
 }
+
+document.querySelector("#sair").addEventListener("click", async function () {
+  await fetch("/api/sair", { method: "POST" }).catch(() => {});
+  window.location.href = "entrar.html";
+});
 
 iniciar();

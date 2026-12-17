@@ -27,6 +27,8 @@ de qualquer aparelho.
 | `js/agendar.js` | Lógica da página de agendar |
 | `js/agenda.js` | Monta a tabela da agenda |
 | `src/index.js` | O Worker: a API e a validação de verdade |
+| `src/sessao.js` | Login da agenda: cookie assinado |
+| `entrar.html`, `js/entrar.js` | Tela de entrar na agenda |
 | `src/servicos.js` | Catálogo e preços no servidor |
 | `wrangler.jsonc` | Configuração do Worker e da ligação com o D1 |
 | `schema.sql` | Estrutura do banco, para registro |
@@ -38,13 +40,41 @@ Cada `git push` na `master` republica sozinho.
 
 | Rota | O que faz |
 | --- | --- |
-| `GET /api/agendamentos` | Lista o que está marcado |
+| `GET /api/agendamentos` | Lista o que está marcado — **só com sessão** |
 | `POST /api/agendamentos` | Recebe o pedido, confere, calcula e grava |
+| `POST /api/entrar` | Confere a senha e devolve o cookie da sessão |
+| `POST /api/sair` | Apaga o cookie |
 
 O `POST` recebe só os **códigos** dos serviços, nunca preços: quem soma é o
 Worker, com os valores de `src/servicos.js`.
 
+#### A senha da agenda
+
+Marcar um horário é público, como tem que ser. **Ver a agenda não**: ela mostra
+nome, telefone e rotina dos clientes. `/agendamentos` e o `GET` da API pedem
+uma sessão; sem ela, a página manda para `/entrar`.
+
+A senha fica no segredo `SENHA_AGENDA` do Worker — nunca no repositório. No
+painel da Cloudflare: **Workers e Pages → projeto-pet → Settings → Variables and
+Secrets → Add → Secret**, com o nome `SENHA_AGENDA`.
+
+Sem esse segredo ninguém entra, de propósito: se faltar, a agenda fica fechada
+em vez de ficar aberta por engano.
+
+O cookie não guarda a senha. Guarda a validade e uma assinatura HMAC-SHA256
+dela, feita com a senha como chave, e vale 12 horas. Mudar a validade na mão
+invalida a assinatura. O cookie é `HttpOnly`, então o JavaScript da página não
+o alcança, e `SameSite=Lax`.
+
 #### Rodando na sua máquina
+
+Crie um `.dev.vars` com uma senha de teste (o arquivo é ignorado pelo git):
+
+```
+SENHA_AGENDA=uma-senha-qualquer-de-teste
+```
+
+E rode:
 
 ```bash
 npx wrangler d1 execute amigo-fiel --local --file=schema.sql
@@ -100,6 +130,8 @@ O `styles/index.css` atende as duas versões.
   duas pessoas confirmando no mesmo instante conseguem furar.
 - O que o usuário digitou nunca é interpretado como HTML: `htmlspecialchars` na
   versão PHP, `textContent` na estática.
+- A agenda inteira só sai para quem tem sessão. A versão PHP **não** tem essa
+  proteção: ela é o exercício do guia, para rodar na sua máquina.
 
 ## Ao mexer nos preços
 
